@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><!--SEO_TITLE--></title>
+  <meta name="description" content="<!--SEO_DESC-->">
+  <link rel="canonical" href="<!--SEO_CANONICAL-->">
+  <meta name="robots" content="<!--SEO_ROBOTS-->">
+  <meta property="og:title" content="<!--SEO_TITLE-->">
+  <meta property="og:description" content="<!--SEO_DESC-->">
+  <meta property="og:image" content="<!--SEO_IMAGE-->">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json"><!--SEO_JSONLD--></script>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <!--CATEGORY_DATA-->
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/logo.svg" alt="Umesh Talks logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
+        <span class="brand-text">
+          <span class="site-name" data-setting="site_name">Umesh Talks</span>
+          <span class="site-tagline" data-setting="tagline">Sarkari Naukri, Latest Jobs &amp; Private Job Updates</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <div class="container nav-inner" id="nav-links"></div>
+    </nav>
+  </header>
+
+  <div class="container breadcrumb">
+    <a href="/">Home</a> / <span id="breadcrumb-cat">Category</span>
+  </div>
+
+  <div class="container page-header">
+    <h1 id="cat-title">Category</h1>
+    <p id="cat-desc"></p>
+  </div>
+
+  <div class="container category-layout">
+    <main class="category-main">
+      <form id="cat-search" class="search-form" style="margin:12px 0 18px;max-width:none" role="search">
+        <input type="search" name="q" placeholder="Search in this category..." aria-label="Search category">
+        <button type="submit">Search</button>
+      </form>
+      <div class="card-grid" id="category-grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </main>
+
+    <aside>
+      <div class="sidebar-box">
+        <h3>Related Categories</h3>
+        <ul id="related-categories"></ul>
+      </div>
+      <div class="sidebar-box">
+        <h3>Important Pages</h3>
+        <ul>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact Us</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>About Us</h3>
+        <p data-setting="footer_about">Umesh Talks is an independent education and information portal for Sarkari Naukri, Results, Admit Cards, Scholarships and Yojana updates.</p>
+      </div>
+      <div>
+        <h3>Important Links</h3>
+        <ul>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact Us</a></li>
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+          <li><a href="/terms-conditions">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/category/latest-jobs">Latest Jobs</a></li>
+          <li><a href="/category/sarkari-results">Results</a></li>
+          <li><a href="/category/admit-cards">Admit Cards</a></li>
+          <li><a href="/category/scholarships">Scholarships</a></li>
+          <li><a href="/category/sarkari-yojana">Sarkari Yojana</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Follow Us</h3>
+        <ul class="social-links">
+          <li><a href="#" data-social="facebook" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="#" data-social="telegram" target="_blank" rel="noopener">Telegram</a></li>
+          <li><a href="#" data-social="instagram" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="#" data-social="youtube" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="#" data-social="twitter" target="_blank" rel="noopener">Twitter / X</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="year"></span> <span data-setting="site_name">Umesh Talks</span> | All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/category.js" defer></script>
+</body>
+</html>
