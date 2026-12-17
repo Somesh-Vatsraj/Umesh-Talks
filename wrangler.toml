@@ -10,7 +10,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "sarkari_portal"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "558d7190-d0e0-4b0d-932e-7fee199bf168"
 migrations_dir = "migrations"
 
 [vars]
