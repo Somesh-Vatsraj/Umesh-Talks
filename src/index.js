@@ -62,25 +62,23 @@ export default {
     if (path === '/rss.xml') return handleRss(request, env);
 
     // ------------------------------------------------------------------
-    // Admin pages (FIX for ERR_TOO_MANY_REDIRECTS)
-    //
-    // Cloudflare Assets default html_handling = "auto-trailing-slash":
-    //   /admin/            -> serves /admin/index.html (200)
-    //   /admin/index.html  -> 307 redirect to /admin/
-    //   /admin/login.html  -> served directly (200)  [no /admin/login/ dir]
-    //
-    // So we MUST fetch the canonical /admin/ directory URL for the SPA,
-    // and fetch /admin/login.html directly for the login page.
+    // Root — required because html_handling = "none" disables auto index
     // ------------------------------------------------------------------
+    if (path === '/' || path === '') {
+      return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+    }
 
-    // Login page — served as a plain file (no redirect because no matching dir)
+    // ------------------------------------------------------------------
+    // Admin routes
+    // html_handling = "none" means .html files are served directly (200),
+    // never redirected. So fetching /admin/login.html is safe.
+    // ------------------------------------------------------------------
     if (path === '/admin/login' || path === '/admin/login/') {
       return env.ASSETS.fetch(new Request(new URL('/admin/login.html', url), request));
     }
 
-    // Admin SPA — serve /admin/ so ASSETS returns index.html with 200 (no redirect loop)
     if (path === '/admin' || path === '/admin/' || path.startsWith('/admin/')) {
-      return env.ASSETS.fetch(new Request(new URL('/admin/', url), request));
+      return env.ASSETS.fetch(new Request(new URL('/admin/index.html', url), request));
     }
 
     // ------------------------------------------------------------------
@@ -154,9 +152,10 @@ export default {
     }
 
     // ------------------------------------------------------------------
-    // Clean static page URLs
+    // Clean static page URLs (extensionless → .html)
     // ------------------------------------------------------------------
     const pageMap = {
+      '/search': '/search.html',
       '/about': '/about.html',
       '/contact': '/contact.html',
       '/privacy-policy': '/privacy-policy.html',
@@ -168,7 +167,7 @@ export default {
     }
 
     // ------------------------------------------------------------------
-    // Fallback: static assets / root
+    // Fallback: static assets (css, js, svg, direct .html access, etc.)
     // ------------------------------------------------------------------
     return env.ASSETS.fetch(request);
   },
