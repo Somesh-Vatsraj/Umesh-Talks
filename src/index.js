@@ -53,20 +53,39 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // API
     if (path.startsWith('/api/')) return handleApi(request, env, ctx);
+
+    // SEO endpoints
     if (path === '/sitemap.xml') return handleSitemap(request, env);
     if (path === '/robots.txt') return handleRobots(request, env);
     if (path === '/rss.xml') return handleRss(request, env);
 
-    // Admin pages
-    if (path === '/admin/login') {
+    // ------------------------------------------------------------------
+    // Admin pages (FIX for ERR_TOO_MANY_REDIRECTS)
+    //
+    // Cloudflare Assets default html_handling = "auto-trailing-slash":
+    //   /admin/            -> serves /admin/index.html (200)
+    //   /admin/index.html  -> 307 redirect to /admin/
+    //   /admin/login.html  -> served directly (200)  [no /admin/login/ dir]
+    //
+    // So we MUST fetch the canonical /admin/ directory URL for the SPA,
+    // and fetch /admin/login.html directly for the login page.
+    // ------------------------------------------------------------------
+
+    // Login page — served as a plain file (no redirect because no matching dir)
+    if (path === '/admin/login' || path === '/admin/login/') {
       return env.ASSETS.fetch(new Request(new URL('/admin/login.html', url), request));
     }
-    if (path === '/admin' || path.startsWith('/admin/')) {
-      return env.ASSETS.fetch(new Request(new URL('/admin/index.html', url), request));
+
+    // Admin SPA — serve /admin/ so ASSETS returns index.html with 200 (no redirect loop)
+    if (path === '/admin' || path === '/admin/' || path.startsWith('/admin/')) {
+      return env.ASSETS.fetch(new Request(new URL('/admin/', url), request));
     }
 
+    // ------------------------------------------------------------------
     // Post detail with server-side meta injection
+    // ------------------------------------------------------------------
     if (path.startsWith('/post/')) {
       const slug = decodeURIComponent(path.slice('/post/'.length).split('/')[0] || '');
       if (!slug) return notFound(env, url, request);
@@ -106,7 +125,9 @@ export default {
       });
     }
 
+    // ------------------------------------------------------------------
     // Category page with meta injection
+    // ------------------------------------------------------------------
     if (path.startsWith('/category/')) {
       const slug = decodeURIComponent(path.slice('/category/'.length).split('/')[0] || '');
       const category = await env.DB.prepare(
@@ -132,7 +153,9 @@ export default {
       });
     }
 
+    // ------------------------------------------------------------------
     // Clean static page URLs
+    // ------------------------------------------------------------------
     const pageMap = {
       '/about': '/about.html',
       '/contact': '/contact.html',
@@ -144,6 +167,9 @@ export default {
       return env.ASSETS.fetch(new Request(new URL(pageMap[path], url), request));
     }
 
+    // ------------------------------------------------------------------
+    // Fallback: static assets / root
+    // ------------------------------------------------------------------
     return env.ASSETS.fetch(request);
   },
 
