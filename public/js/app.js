@@ -60,6 +60,27 @@
     });
   }
 
+  /* ---------- Dynamic Footer Loader ---------- */
+  async function loadFooter() {
+    const placeholder = document.getElementById('footer-placeholder');
+    if (!placeholder) return;
+    try {
+      const res = await fetch('/footer.html');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      placeholder.innerHTML = await res.text();
+
+      const y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+
+      // Footer ke social links aur settings apply karne ke liye
+      if (window.SITE?.settings) {
+        applySettings(window.SITE.settings);
+      }
+    } catch (e) {
+      console.error('Footer load karne mein error:', e);
+    }
+  }
+
   function renderNav(items) {
     const wrap = document.getElementById('nav-links');
     if (!wrap) return;
@@ -192,6 +213,7 @@
 
     styleSearchButtons();
     injectSidebar();
+    await loadFooter();
   }
 
   document.addEventListener('DOMContentLoaded', init);
