@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         grid.innerHTML = '<p class="empty">No posts published yet.</p>';
         return;
       }
-      grid.innerHTML = posts.map(cardHtml).join('');
+      // screenshot me 5-6 items per section dikhte hain
+      grid.innerHTML = posts.slice(0, 6).map(cardHtml).join('');
     });
 
     renderUpdatesBox(data.latest_updates || []);
@@ -32,7 +33,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-/* Screenshot style: date on top, blue bold title below, no excerpt */
 function cardHtml(p) {
   const date = formatDate(p.published_at || p.created_at);
   return `<article class="post-card">
@@ -41,7 +41,6 @@ function cardHtml(p) {
   </article>`;
 }
 
-/* LATEST UPDATES box */
 function renderUpdatesBox(updates) {
   const host = document.querySelector('.latest-updates .container');
   if (!host) return;
@@ -59,8 +58,8 @@ function renderUpdatesBox(updates) {
     return;
   }
 
-  // Show 4-5 visible like screenshot, scrollable if more
-  const items = updates.slice(0, 10).map(u => {
+  const visible = updates.slice(0, 4);
+  const items = visible.map(u => {
     const hasLink = u.link && u.link !== '#' && u.link !== '';
     const link = hasLink ? escapeHtml(u.link) : '#';
     const target = hasLink ? 'target="_blank" rel="noopener"' : '';
@@ -77,6 +76,6 @@ function renderUpdatesBox(updates) {
         <span class="badge-upd">🔔 LATEST UPDATES</span>
       </div>
       <ul class="updates-list">${items}</ul>
-      <div class="updates-bar">Showing ${Math.min(updates.length, 10)} of ${updates.length} posts</div>
+      <div class="updates-bar">Showing 10 of ${updates.length} posts</div>
     </div>`;
 }
