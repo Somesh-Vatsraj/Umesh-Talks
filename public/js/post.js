@@ -1,15 +1,12 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const parts = location.pathname.split('/').filter(Boolean);
-  // /post/my-slug -> 'my-slug', /my-slug -> 'my-slug'
-  const slug = decodeURIComponent(parts[parts.length - 1] || '');
-  console.log('Slug:', slug);
+  const slug = decodeURIComponent(parts[parts.length - 1] || '').trim();
 
   let data = window.__POST_DATA__;
 
   if (!data || (!data.post && !data.title)) {
     try {
       data = await fetchJSON(`/api/posts/${encodeURIComponent(slug)}`);
-      console.log('API Data:', data);
     } catch (e) {
       console.error('Fetch error:', e);
       const root = document.getElementById('post-root');
@@ -92,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? `<h2>Related Posts</h2>
         <div class="card-grid">
           ${rel.map(p => `<article class="post-card">
-            <h3><a href="/post/${encodeURIComponent(p.slug)}">${escapeHtml(p.title)}</a></h3>
+            <h3><a href="/post/${encodeURIComponent((p.slug || '').trim())}">${escapeHtml(p.title)}</a></h3>
             <div class="card-meta"><span>📅 ${escapeHtml(formatDate(p.published_at || p.created_at))}</span></div>
           </article>`).join('')}
         </div>`
