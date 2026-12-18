@@ -3,7 +3,7 @@
     { label: 'Home', url: '/' },
     { label: 'Sarkari Yojana', url: '/category/sarkari-yojana' },
     { label: 'Sarkari Jobs', url: '/category/latest-jobs' },
-    { label: 'Pvt Jobs', url: '/category/private-jobs' },
+    { label: 'PVT Jobs', url: '/category/private-jobs' },
     { label: 'Documents', url: '/category/documents' },
     { label: 'About Us', url: '/about' },
     { label: 'Contact Us', url: '/contact' }
@@ -11,7 +11,6 @@
 
   window.SITE = { settings: {}, nav: [] };
 
-  /* ---------- helpers ---------- */
   async function fetchJSON(url, opts) {
     const res = await fetch(url, {
       headers: { Accept: 'application/json', ...(opts?.headers || {}) },
@@ -35,7 +34,6 @@
     return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
-  /* ---------- apply settings to DOM ---------- */
   function applySettings(s) {
     document.querySelectorAll('[data-setting]').forEach(el => {
       const k = el.getAttribute('data-setting');
@@ -62,7 +60,6 @@
     });
   }
 
-  /* ---------- nav ---------- */
   function renderNav(items) {
     const wrap = document.getElementById('nav-links');
     if (!wrap) return;
@@ -75,37 +72,43 @@
     }).join('');
   }
 
-  /* ---------- sidebar builders ---------- */
+  /* Screenshot search icon (magnifying glass SVG) */
+  function styleSearchButtons() {
+    const svg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`;
+    document.querySelectorAll('.search-form button').forEach(btn => {
+      if (!btn.dataset.iconStyled) {
+        btn.innerHTML = svg;
+        btn.dataset.iconStyled = '1';
+        btn.setAttribute('aria-label', 'Search');
+      }
+    });
+  }
+
+  /* ---------- Sidebar ---------- */
   function sidebarProfileHtml() {
     const s = window.SITE?.settings || {};
     const siteName = s.site_name || 'Umesh Talks';
     const logo = s.logo_url || '/logo.svg';
-    const telegram = s.telegram || '#';
-    const whatsapp = s.whatsapp || '#';
-
     return `
       <div class="sidebar-profile" style="margin-bottom:14px">
         <img src="${escapeHtml(logo)}" alt="${escapeHtml(siteName)}" loading="lazy">
         <h4>${escapeHtml(siteName)}</h4>
         <p>Your trusted source for Sarkari Naukri, Result, Admit Card, Answer Key and Sarkari Yojana updates.</p>
-        <a class="join-btn join-telegram" href="${escapeHtml(telegram)}" target="_blank" rel="noopener">Join Telegram</a>
-        <a class="join-btn join-whatsapp" href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener">WhatsApp Channel</a>
+        <a class="join-btn join-telegram" href="${escapeHtml(s.telegram || '#')}" target="_blank" rel="noopener">Join Telegram</a>
+        <a class="join-btn join-whatsapp" href="${escapeHtml(s.whatsapp || '#')}" target="_blank" rel="noopener">WhatsApp Channel</a>
       </div>`;
   }
 
   function sidebarJoinBoxesHtml() {
     const s = window.SITE?.settings || {};
-    const telegram = s.telegram || '#';
-    const whatsapp = s.whatsapp || '#';
-
     return `
       <div class="join-box" style="margin-bottom:14px">
         <h5>📲 Join WhatsApp Channel</h5>
-        <a class="join-btn" href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener">Join Now</a>
+        <a class="join-btn" href="${escapeHtml(s.whatsapp || '#')}" target="_blank" rel="noopener">Join Now</a>
       </div>
       <div class="join-box" style="margin-bottom:14px">
         <h5>✈️ Join Telegram Channel</h5>
-        <a class="join-btn" href="${escapeHtml(telegram)}" target="_blank" rel="noopener">Join Now</a>
+        <a class="join-btn" href="${escapeHtml(s.telegram || '#')}" target="_blank" rel="noopener">Join Now</a>
       </div>`;
   }
 
@@ -129,14 +132,11 @@
     return wrap;
   }
 
-  /* ---------- inject sidebar into post & category pages ---------- */
   function injectSidebar() {
-    // Post page — wrap #post-root in a two-column layout + sidebar
     const postRoot = document.getElementById('post-root');
     if (postRoot && !postRoot.closest('.post-page-card')) {
       const layout = document.createElement('div');
       layout.className = 'container post-layout';
-
       const card = document.createElement('div');
       card.className = 'post-page-card';
 
@@ -149,7 +149,6 @@
       layout.appendChild(buildSidebar());
     }
 
-    // Category page — prepend profile + join boxes to the existing <aside>
     const catLayout = document.querySelector('.category-layout');
     if (catLayout) {
       const aside = catLayout.querySelector('aside');
@@ -159,7 +158,6 @@
     }
   }
 
-  /* ---------- boot ---------- */
   async function init() {
     try {
       const data = await fetchJSON('/api/settings');
@@ -172,7 +170,7 @@
         try {
           const parsed = JSON.parse(s.nav_items);
           if (Array.isArray(parsed) && parsed.length) nav = parsed;
-        } catch (e) { /* ignore */ }
+        } catch (e) {}
       }
       window.SITE.nav = nav;
       renderNav(nav);
@@ -192,6 +190,7 @@
     const y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
 
+    styleSearchButtons();
     injectSidebar();
   }
 
