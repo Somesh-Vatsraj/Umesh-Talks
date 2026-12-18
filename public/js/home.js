@@ -32,17 +32,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-/* ---------- post card ---------- */
+/* Screenshot style: date on top, blue bold title below, no excerpt */
 function cardHtml(p) {
   const date = formatDate(p.published_at || p.created_at);
   return `<article class="post-card">
-    <h3><a href="/post/${encodeURIComponent(p.slug)}">${escapeHtml(p.title)}</a></h3>
-    ${p.excerpt ? `<p class="excerpt">${escapeHtml(p.excerpt)}</p>` : ''}
     <div class="card-meta"><span>${escapeHtml(date)}</span></div>
+    <h3><a href="/post/${encodeURIComponent(p.slug)}">${escapeHtml(p.title)}</a></h3>
   </article>`;
 }
 
-/* ---------- Latest Updates box (screenshot style) ---------- */
+/* LATEST UPDATES box */
 function renderUpdatesBox(updates) {
   const host = document.querySelector('.latest-updates .container');
   if (!host) return;
@@ -51,38 +50,33 @@ function renderUpdatesBox(updates) {
     host.innerHTML = `
       <div class="updates-card">
         <div class="updates-head">
-          <span class="badge-upd">🔥 LATEST UPDATES</span>
-          <span>0 Updates</span>
+          <span class="badge-upd">🔔 LATEST UPDATES</span>
         </div>
         <ul class="updates-list">
-          <li style="padding:14px;color:#6b7280;text-align:center;justify-content:center">
-            No latest updates yet.
-          </li>
+          <li style="justify-content:center;color:#6b7280">No latest updates yet.</li>
         </ul>
       </div>`;
     return;
   }
 
-  const items = updates.map(u => {
+  // Show 4-5 visible like screenshot, scrollable if more
+  const items = updates.slice(0, 10).map(u => {
     const hasLink = u.link && u.link !== '#' && u.link !== '';
     const link = hasLink ? escapeHtml(u.link) : '#';
     const target = hasLink ? 'target="_blank" rel="noopener"' : '';
     const date = formatDate(u.updated_at || u.created_at || null);
-    const dateHtml = date ? `<span class="upd-date">${escapeHtml(date)}</span>` : '';
-
     return `<li>
       <a href="${link}" ${target}>${escapeHtml(u.title)}</a>
-      ${dateHtml}
+      ${date ? `<span class="upd-date">${escapeHtml(date)}</span>` : ''}
     </li>`;
   }).join('');
 
   host.innerHTML = `
     <div class="updates-card">
       <div class="updates-head">
-        <span class="badge-upd">🔥 LATEST UPDATES</span>
-        <span>${updates.length} Updates</span>
+        <span class="badge-upd">🔔 LATEST UPDATES</span>
       </div>
       <ul class="updates-list">${items}</ul>
-      <div class="updates-bar">Showing ${updates.length} latest updates</div>
+      <div class="updates-bar">Showing ${Math.min(updates.length, 10)} of ${updates.length} posts</div>
     </div>`;
 }
