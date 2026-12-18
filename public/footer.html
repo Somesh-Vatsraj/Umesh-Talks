@@ -1,9 +1,23 @@
 <!-- FOOTER -->
-<footer class="site-footer">
+<footer class="site-footer" role="contentinfo" aria-label="Site footer">
+  <div class="container">
+    <!-- Footer Ad Slot (apne AdSense client/slot IDs daalne par active hoga) -->
+    <div class="ad-slot ad-footer" aria-label="Advertisement" data-ad-slot="footer-top">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+  </div>
+
   <div class="container footer-grid">
     <div class="footer-col">
       <h3>About Us</h3>
-      <p>Umesh Talks एक एजुकेशन और जॉब पोर्टल है, जहाँ आपको Latest Jobs, Admit Card, Result, Scholarship, Sarkari Yojana और Admission से जुड़ी जानकारी मिलती है।</p>
+      <p data-setting="footer_about">
+        <span data-setting="site_name"></span> एक एजुकेशन और जॉब पोर्टल है, जहाँ आपको Latest Jobs, Admit Card, Result, Scholarship, Sarkari Yojana और Admission से जुड़ी जानकारी मिलती है।
+      </p>
     </div>
     <div class="footer-col">
       <h3>Important Links</h3>
@@ -28,17 +42,18 @@
     <div class="footer-col">
       <h3>Follow Us</h3>
       <ul>
-        <li><a href="#" data-social="facebook" target="_blank" rel="noopener">Facebook</a></li>
-        <li><a href="#" data-social="telegram" target="_blank" rel="noopener">Telegram</a></li>
-        <li><a href="#" data-social="instagram" target="_blank" rel="noopener">Instagram</a></li>
-        <li><a href="#" data-social="youtube" target="_blank" rel="noopener">You Tube</a></li>
-        <li><a href="#" data-social="twitter" target="_blank" rel="noopener">Twitter</a></li>
+        <li><a href="#" data-social="facebook" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+        <li><a href="#" data-social="telegram" target="_blank" rel="noopener noreferrer">Telegram</a></li>
+        <li><a href="#" data-social="instagram" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        <li><a href="#" data-social="youtube" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        <li><a href="#" data-social="twitter" target="_blank" rel="noopener noreferrer">Twitter / X</a></li>
       </ul>
     </div>
   </div>
+
   <div class="footer-bottom">
     <div class="container">
-      <p>© <span id="year"></span> <span data-setting="site_name">Umesh Talks</span> | All Rights Reserved.</p>
+      <p>© <span id="year"></span> <span data-setting="site_name"></span> | All Rights Reserved.</p>
     </div>
   </div>
 </footer>
