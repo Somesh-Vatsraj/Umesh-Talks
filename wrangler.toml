@@ -17,5 +17,6 @@ migrations_dir = "migrations"
 [vars]
 SITE_NAME = "Umesh Talks"
 ENVIRONMENT = "production"
+IMGBB_API_KEY="8a71046ec3527730ac5aac7fb72a7543"
 [triggers]
 crons = ["*/5 * * * *"]
