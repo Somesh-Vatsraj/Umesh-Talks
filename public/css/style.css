@@ -345,55 +345,97 @@ a:hover { text-decoration: underline; }
 
 /* ================= DISCLAIMER ================= */
 .disclaimer-section {
-  background: #ffffff; padding: 10px 0 32px;
+  background: #ffffff;
+  padding: 28px 0 40px;
+}
+.code-block-3:has(.site-disclaimer) {
+  margin: 28px auto 36px !important;
 }
 .disclaimer-card,
 .site-disclaimer {
-  background: var(--green); color: #ffffff;
-  border-radius: 12px; overflow: hidden;
+  background: var(--green);
+  color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
   border-top: 4px solid var(--orange);
   max-width: 1300px;
-  margin: 0 auto;
+  margin: 28px auto 36px;
   box-shadow: 0 6px 18px rgba(5, 61, 46, .18);
 }
 .disclaimer-head,
 .disclaimer-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 20px; background: rgba(0,0,0,.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: rgba(0,0,0,.12);
   border-bottom: 1px solid rgba(255,255,255,.08);
   cursor: pointer;
 }
 .disclaimer-title {
-  display: flex; align-items: center; gap: 8px;
-  color: #fff; font-size: 27px; font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 27px;
+  font-weight: 800;
 }
 .important-pill,
 .disclaimer-badge {
-  background: #fff; color: #d97706; font-size: 10.5px; font-weight: 800;
-  padding: 3px 9px; border-radius: 999px; margin-left: 6px;
+  background: #fff;
+  color: #d97706;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-left: 4px;
   text-transform: uppercase;
 }
 .disclaimer-caret,
-.disclaimer-icon { color: #d6eee6; font-size: 14px; transition: transform .2s ease; }
+.disclaimer-icon {
+  color: #d6eee6;
+  font-size: 14px;
+  transition: transform .2s ease;
+}
 .site-disclaimer.is-collapsed .disclaimer-content { display: none; }
 .site-disclaimer.is-collapsed .disclaimer-icon { transform: rotate(-90deg); }
 .disclaimer-body,
-.disclaimer-content { padding: 18px 20px; text-align: center; }
+.disclaimer-content {
+  padding: 24px 24px 28px;
+  text-align: center;
+}
 .disclaimer-body p,
 .disclaimer-content p {
-  font-size: 13px; color: #d6eee6; margin: 0 0 10px; line-height: 1.65;
+  font-size: 13.5px;
+  color: #d6eee6;
+  margin: 0 0 14px;
+  line-height: 1.75;
+}
+.disclaimer-body p:last-of-type,
+.disclaimer-content p:last-of-type {
+  margin-bottom: 0;
 }
 .disclaimer-body p.strong-line,
-.disclaimer-content p strong { color: #fff; font-weight: 600; }
+.disclaimer-content p strong {
+  color: #fff;
+  font-weight: 600;
+}
 .disclaimer-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px; margin-top: 16px; font-size: 13px; text-align: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 22px;
+  font-size: 13px;
+  text-align: center;
 }
 .disclaimer-grid > div,
 .disclaimer-item {
   background: rgba(255,255,255,.08);
   border: 1px solid rgba(255,255,255,.12);
-  padding: 10px 12px; border-radius: 8px; color: #fff;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #fff;
 }
 
 /* ================= FOOTER ================= */
@@ -570,7 +612,7 @@ a:hover { text-decoration: underline; }
   .site-name { font-size: 19px; }
   .brand-logo { width: 40px; height: 40px; }
   .home-grid { grid-template-columns: 1fr; }
-  .why-grid, .disclaimer-grid { grid-template-columns: 1fr; }
+  .why-grid, .disclaimer-grid { grid-template-columns: 1fr; gap: 10px; }
   .footer-grid { grid-template-columns: 1fr; }
   .post-page h1 { font-size: 20px; }
   .search-form { padding: 4px 6px 4px 14px; }
@@ -583,5 +625,10 @@ a:hover { text-decoration: underline; }
   .info-card h3 { font-size: 16.5px; padding: 12px 14px; }
   .why-card { padding: 22px 16px; }
   .why-card h2 { font-size: 19px; }
+  .disclaimer-section { padding: 20px 0 28px; }
+  .code-block-3:has(.site-disclaimer) { margin: 20px auto 28px !important; }
+  .disclaimer-card,
+  .site-disclaimer { margin: 20px auto 28px; }
+  .disclaimer-content { padding: 18px 16px 22px; }
   .disclaimer-title { font-size: 21px; }
 }
