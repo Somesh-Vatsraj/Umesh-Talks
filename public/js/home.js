@@ -149,7 +149,16 @@ function applyInlineScrollBox(host) {
     box.style.setProperty('max-height', '164px', 'important');
     box.style.setProperty('overflow-y', 'scroll', 'important');
     box.style.setProperty('overflow-x', 'hidden', 'important');
+    box.style.setProperty('scrollbar-width', 'none', 'important');
+    box.style.setProperty('-ms-overflow-style', 'none', 'important');
     box.style.webkitOverflowScrolling = 'touch';
+
+    if (!document.getElementById('sr-lu-hide-sb')) {
+      const s = document.createElement('style');
+      s.id = 'sr-lu-hide-sb';
+      s.textContent = '.sr-lu-scrollbox::-webkit-scrollbar{display:none;width:0;height:0;}';
+      document.head.appendChild(s);
+    }
   }
 
   if (list) {
