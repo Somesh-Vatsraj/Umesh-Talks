@@ -3,20 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms & Conditions - Umesh Talks</title>
-  <meta name="description" content="Terms and Conditions of Umesh Talks.">
+
+  <!-- Primary SEO Meta Tags (app.js se auto-sync honge) -->
+  <title>Terms &amp; Conditions</title>
+  <meta name="description" content="Terms and conditions governing website usage, content accuracy, external links and policy updates.">
+  <meta name="keywords" content="Terms and Conditions, Usage Terms, External Links, Content Accuracy, Sarkari Naukri">
+  <meta name="author" content="">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#053d2e">
+
+  <!-- Canonical & Social Meta -->
   <link rel="canonical" href="/terms-conditions">
-  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="">
+  <meta property="og:title" content="Terms &amp; Conditions">
+  <meta property="og:description" content="Terms and conditions governing website usage, content accuracy, external links and policy updates.">
+  <meta property="og:url" content="/terms-conditions">
+  <meta property="og:image" content="/logo.svg">
+  <meta property="og:locale" content="en_IN">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Terms &amp; Conditions">
+  <meta name="twitter:description" content="Terms and conditions governing website usage, content accuracy, external links and policy updates.">
+  <meta name="twitter:image" content="/logo.svg">
+
+  <!-- Favicon & Stylesheet -->
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
+
+  <!-- Structured Data (Schema.org JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Terms & Conditions",
+        "url": "/terms-conditions"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "/" },
+          { "@type": "ListItem", "position": 2, "name": "Terms & Conditions", "item": "/terms-conditions" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img src="/logo.svg" alt="Umesh Talks logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
+        <img src="/logo.svg" alt="Site logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
         <span class="brand-text">
-          <span class="site-name" data-setting="site_name">Umesh Talks</span>
+          <span class="site-name" data-setting="site_name"></span>
           <span class="site-tagline" data-setting="tagline">Sarkari Naukri, Latest Jobs &amp; Private Job Updates</span>
         </span>
       </a>
@@ -28,23 +70,45 @@
   </header>
 
   <main class="container page-content">
+    <!-- Top Ad Slot -->
+    <div class="ad-slot ad-top" aria-label="Advertisement" data-ad-slot="terms-top">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+
     <h1>Terms &amp; Conditions</h1>
-    <p>By using Umesh Talks, you agree to the following terms and conditions.</p>
+    <p>By using <span data-setting="site_name"></span>, you agree to the following terms and conditions.</p>
+
     <h2>Use of Website</h2>
     <p>You may use this website for personal information purposes only. You must not misuse the website or attempt unauthorized access to admin areas.</p>
+
     <h2>Content Accuracy</h2>
     <p>We publish information in good faith. However, we are not responsible for any loss or damage caused by reliance on the information provided.</p>
+
+    <!-- Bottom Ad Slot -->
+    <div class="ad-slot ad-bottom" aria-label="Advertisement" data-ad-slot="terms-bottom">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+
     <h2>External Links</h2>
     <p>We may link to official and third-party websites. We do not control or endorse their content.</p>
+
     <h2>Changes</h2>
     <p>We may update these terms at any time without prior notice.</p>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-bottom">
-      <div class="container"><p>© <span id="year"></span> <span data-setting="site_name">Umesh Talks</span> | All Rights Reserved.</p></div>
-    </div>
-  </footer>
+  <!-- DYNAMIC FOOTER PLACEHOLDER -->
+  <div id="footer-placeholder"></div>
+
   <script src="/js/app.js" defer></script>
 </body>
 </html>
