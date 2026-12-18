@@ -53,13 +53,26 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // ------------------------------------------------------------------
     // API
+    // ------------------------------------------------------------------
     if (path.startsWith('/api/')) return handleApi(request, env, ctx);
 
+    // ------------------------------------------------------------------
     // SEO endpoints
+    // ------------------------------------------------------------------
     if (path === '/sitemap.xml') return handleSitemap(request, env);
     if (path === '/robots.txt') return handleRobots(request, env);
     if (path === '/rss.xml') return handleRss(request, env);
+
+    // ------------------------------------------------------------------
+    // Static asset passthrough (MUST come before admin/category/post
+    // rewrites so .js/.css/images are served as-is and never rewritten
+    // to HTML. This fixes "Unexpected token '<'" in login.js.)
+    // ------------------------------------------------------------------
+    if (/\.(css|js|mjs|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|otf|map|json|txt|xml)$/i.test(path)) {
+      return env.ASSETS.fetch(request);
+    }
 
     // ------------------------------------------------------------------
     // Root — required because html_handling = "none" disables auto index
@@ -71,7 +84,8 @@ export default {
     // ------------------------------------------------------------------
     // Admin routes
     // html_handling = "none" means .html files are served directly (200),
-    // never redirected. So fetching /admin/login.html is safe.
+    // never redirected. Static assets under /admin/ (admin.js, admin.css,
+    // login.js) are already handled by the passthrough block above.
     // ------------------------------------------------------------------
     if (path === '/admin/login' || path === '/admin/login/') {
       return env.ASSETS.fetch(new Request(new URL('/admin/login.html', url), request));
@@ -167,7 +181,7 @@ export default {
     }
 
     // ------------------------------------------------------------------
-    // Fallback: static assets (css, js, svg, direct .html access, etc.)
+    // Fallback: static assets / other paths
     // ------------------------------------------------------------------
     return env.ASSETS.fetch(request);
   },
