@@ -32,7 +32,7 @@ body {
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--blue-link); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.container { width: min(1180px, 100% - 24px); margin-inline: auto; }
+.container { width: 1200px; margin-inline: auto; }
 
 /* ================= HEADER ================= */
 .site-header { background: #fff; color: #111; border-bottom: 1px solid #e5e7eb; }
