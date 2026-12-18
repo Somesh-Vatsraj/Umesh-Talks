@@ -101,6 +101,7 @@ function renderUpdatesBox(updates, safeDate, safeEsc) {
           </ul>
         </div>
       </div>`;
+    applyInlineScrollBox(host);
     return;
   }
 
@@ -127,8 +128,47 @@ function renderUpdatesBox(updates, safeDate, safeEsc) {
       <div class="updates-bar">Showing ${visible.length} of ${updates.length} posts</div>
     </div>`;
 
+  applyInlineScrollBox(host);
   const box = host.querySelector('.sr-lu-scrollbox');
   if (box) startUpdatesAutoScroll(box);
+}
+
+function applyInlineScrollBox(host) {
+  const card = host.querySelector('.updates-card');
+  const box = host.querySelector('.sr-lu-scrollbox');
+  const list = host.querySelector('.updates-list');
+
+  if (card) {
+    card.style.display = 'flex';
+    card.style.flexDirection = 'column';
+    card.style.overflow = 'hidden';
+  }
+
+  if (box) {
+    box.style.setProperty('height', '164px', 'important');
+    box.style.setProperty('max-height', '164px', 'important');
+    box.style.setProperty('overflow-y', 'scroll', 'important');
+    box.style.setProperty('overflow-x', 'hidden', 'important');
+    box.style.webkitOverflowScrolling = 'touch';
+  }
+
+  if (list) {
+    list.style.margin = '0';
+    list.style.padding = '0';
+    list.style.listStyle = 'none';
+    list.style.maxHeight = 'none';
+    list.style.overflow = 'visible';
+
+    list.querySelectorAll('li').forEach((li) => {
+      li.style.display = 'flex';
+      li.style.alignItems = 'center';
+      li.style.justifyContent = 'space-between';
+      li.style.gap = '12px';
+      li.style.height = '41px';
+      li.style.boxSizing = 'border-box';
+      li.style.overflow = 'hidden';
+    });
+  }
 }
 
 function startUpdatesAutoScroll(box) {
@@ -139,28 +179,34 @@ function startUpdatesAutoScroll(box) {
   let paused = false;
   let resumeTimer = null;
   let lastTime = 0;
-  const speedPxPerSec = 22;
+  let pos = 0;
+  const speedPxPerSec = 26;
 
   const pauseTemp = (ms = 3000) => {
     paused = true;
     clearTimeout(resumeTimer);
-    resumeTimer = setTimeout(() => { paused = false; }, ms);
+    resumeTimer = setTimeout(() => {
+      pos = box.scrollTop;
+      paused = false;
+    }, ms);
   };
 
   box.addEventListener('mouseenter', () => { paused = true; clearTimeout(resumeTimer); });
-  box.addEventListener('mouseleave', () => { paused = false; });
+  box.addEventListener('mouseleave', () => { pos = box.scrollTop; paused = false; });
   box.addEventListener('pointerdown', () => pauseTemp(3500), { passive: true });
   box.addEventListener('wheel', () => pauseTemp(3500), { passive: true });
   box.addEventListener('touchstart', () => pauseTemp(3500), { passive: true });
 
   const step = (now) => {
     if (!lastTime) lastTime = now;
-    const dt = (now - lastTime) / 1000;
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
+
     const maxScroll = box.scrollHeight - box.clientHeight;
     if (!paused && maxScroll > 2) {
-      box.scrollTop += speedPxPerSec * dt;
-      if (box.scrollTop >= maxScroll - 1) box.scrollTop = 0;
+      pos += speedPxPerSec * dt;
+      if (pos >= maxScroll) pos = 0;
+      box.scrollTop = Math.round(pos);
     }
     requestAnimationFrame(step);
   };
