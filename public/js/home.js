@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  injectLatestUpdatesCss();
-
   try {
     const data = await fetchJSON('/api/home');
 
@@ -54,7 +52,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-
 function cardHtml(p) {
   const date = formatDate(p.published_at || p.created_at);
   const slug = encodeURIComponent((p.slug || '').trim());
@@ -84,6 +81,7 @@ function renderUpdatesBox(updates) {
           </ul>
         </div>
       </div>`;
+    applyUpdatesScrollLayout(host);
     return;
   }
 
@@ -112,8 +110,43 @@ function renderUpdatesBox(updates) {
       <div class="updates-bar">Showing ${visible.length} of ${updates.length} posts</div>
     </div>`;
 
+  applyUpdatesScrollLayout(host);
   const box = host.querySelector('.sr-lu-scrollbox');
   if (box) startUpdatesAutoScroll(box);
+}
+
+function applyUpdatesScrollLayout(host) {
+  const card = host.querySelector('.updates-card');
+  const box = host.querySelector('.sr-lu-scrollbox');
+  const list = host.querySelector('.updates-list');
+
+  if (card) {
+    card.style.display = 'flex';
+    card.style.flexDirection = 'column';
+    card.style.overflow = 'hidden';
+  }
+
+  if (box) {
+    box.style.setProperty('height', '164px', 'important');
+    box.style.setProperty('max-height', '164px', 'important');
+    box.style.setProperty('min-height', '164px', 'important');
+    box.style.setProperty('overflow-y', 'auto', 'important');
+    box.style.setProperty('overflow-x', 'hidden', 'important');
+    box.style.webkitOverflowScrolling = 'touch';
+  }
+
+  if (list) {
+    list.style.setProperty('margin', '0', 'important');
+    list.style.setProperty('padding', '0', 'important');
+    list.style.setProperty('max-height', 'none', 'important');
+    list.style.setProperty('overflow', 'visible', 'important');
+
+    list.querySelectorAll('li').forEach((li) => {
+      li.style.height = '41px';
+      li.style.boxSizing = 'border-box';
+      li.style.overflow = 'hidden';
+    });
+  }
 }
 
 function startUpdatesAutoScroll(box) {
@@ -125,9 +158,8 @@ function startUpdatesAutoScroll(box) {
 
   let paused = false;
   let resumeTimer = null;
-  let rafId = null;
   let lastTime = 0;
-  const speedPxPerSec = 22; // speed adjust karna ho to 15-35 rakhein
+  const speedPxPerSec = 22;
 
   const pauseTemporarily = (delayMs = 2500) => {
     paused = true;
@@ -171,8 +203,4 @@ function startUpdatesAutoScroll(box) {
         box.scrollTop = 0;
       }
     }
-    rafId = requestAnimationFrame(step);
-  };
-
-  rafId = requestAnimationFrame(step);
-}
+    requestAnimationFrame(
