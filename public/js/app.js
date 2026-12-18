@@ -9,7 +9,7 @@
     { label: 'Contact Us', url: '/contact' }
   ];
 
-  window.SITE = { settings: {}, nav: [] };
+  window.SITE = { settings: {}, nav: [], baselineSiteName: '' };
 
   async function fetchJSON(url, opts) {
     const res = await fetch(url, {
@@ -33,6 +33,94 @@
     if (isNaN(dt)) return d;
     return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   };
+
+  function escapeRegex(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function formatHostName(hostname) {
+    const clean = String(hostname || '')
+      .replace(/^www\./i, '')
+      .split(':')[0];
+    if (!clean) return 'Website';
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(clean)) return clean;
+
+    const parts = clean.split('.').filter(Boolean);
+    const core = parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0];
+    return core
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, ch => ch.toUpperCase())
+      .trim() || clean;
+  }
+
+  function captureBaselineSiteName() {
+    if (window.SITE.baselineSiteName) return window.SITE.baselineSiteName;
+    const el = document.querySelector('[data-setting="site_name"]');
+    const fromEl = (el?.textContent || '').trim();
+    const fromOg = (document.querySelector('meta[property="og:site_name"]')?.content || '').trim();
+    const fromTitle = (document.title || '').split(/\s[-|–—]\s/)[0].trim();
+    const base = fromEl || fromOg || fromTitle || formatHostName(location.hostname);
+    window.SITE.baselineSiteName = base;
+    return base;
+  }
+
+  function resolveSiteName(settings) {
+    const apiName = (settings?.site_name || '').trim();
+    if (apiName) return apiName;
+    const hostName = formatHostName(location.hostname);
+    if (hostName && hostName.toLowerCase() !== 'localhost') return hostName;
+    return captureBaselineSiteName();
+  }
+
+  function replaceNameInString(text, oldName, newName) {
+    if (!text || !oldName || !newName || oldName === newName) return text;
+    const re = new RegExp(escapeRegex(oldName), 'gi');
+    return text.replace(re, newName);
+  }
+
+  function applyAutoSiteName(settings, rootEl) {
+    const oldName = captureBaselineSiteName();
+    const newName = resolveSiteName(settings);
+    window.SITE.settings = { ...(window.SITE.settings || {}), site_name: newName };
+
+    // 1. Explicit [data-setting="site_name"]
+    (rootEl || document).querySelectorAll('[data-setting="site_name"]').forEach(el => {
+      if (el.tagName === 'IMG') el.alt = newName;
+      else el.textContent = newName;
+    });
+
+    // 2. Document <title> & head meta tags
+    if (!rootEl) {
+      if (document.title) {
+        document.title = oldName && document.title.toLowerCase().includes(oldName.toLowerCase())
+          ? replaceNameInString(document.title, oldName, newName)
+          : document.title;
+      }
+
+      ['meta[name="description"]', 'meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(sel => {
+        const meta = document.querySelector(sel);
+        if (meta && meta.content) {
+          meta.content = replaceNameInString(meta.content, oldName, newName);
+        }
+      });
+    }
+
+    // 3. Visible text nodes auto-replace (koi bhi purana naam ho)
+    const target = rootEl || document.body;
+    if (!target || !oldName || oldName === newName) return;
+
+    const skipTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'CODE', 'PRE']);
+    const re = new RegExp(escapeRegex(oldName), 'gi');
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || skipTags.has(parent.tagName)) continue;
+      if (node.nodeValue && re.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(re, newName);
+      }
+    }
+  }
 
   function applySettings(s) {
     document.querySelectorAll('[data-setting]').forEach(el => {
@@ -60,6 +148,61 @@
     });
   }
 
+  /* ---------- Auto-Fetch Website Name & Live Domain for SEO ---------- */
+  function applyAutoSEO(s) {
+    const origin = window.location.origin;
+    const currentUrl = origin + window.location.pathname;
+    const siteName = resolveSiteName(s);
+    const logoUrl = s.logo_url
+      ? (s.logo_url.startsWith('http') ? s.logo_url : origin + s.logo_url)
+      : origin + '/logo.svg';
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = currentUrl;
+
+    const setMeta = (selector, attr, value) => {
+      const el = document.querySelector(selector);
+      if (el && value) el.setAttribute(attr, value);
+    };
+
+    setMeta('meta[property="og:site_name"]', 'content', siteName);
+    setMeta('meta[property="og:url"]', 'content', currentUrl);
+    setMeta('meta[property="og:image"]', 'content', logoUrl);
+    setMeta('meta[name="twitter:image"]', 'content', logoUrl);
+    setMeta('meta[name="author"]', 'content', siteName);
+
+    const schemaScript = document.querySelector('script[type="application/ld+json"]');
+    if (schemaScript) {
+      const schemaData = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: siteName,
+            url: origin + '/',
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: `${origin}/search?q={search_term_string}`,
+              'query-input': 'required name=search_term_string'
+            }
+          },
+          {
+            '@type': 'Organization',
+            name: siteName,
+            url: origin + '/',
+            logo: logoUrl
+          }
+        ]
+      };
+      schemaScript.textContent = JSON.stringify(schemaData);
+    }
+  }
+
   /* ---------- Dynamic Footer Loader ---------- */
   async function loadFooter() {
     const placeholder = document.getElementById('footer-placeholder');
@@ -72,9 +215,9 @@
       const y = document.getElementById('year');
       if (y) y.textContent = new Date().getFullYear();
 
-      // Footer ke social links aur settings apply karne ke liye
       if (window.SITE?.settings) {
         applySettings(window.SITE.settings);
+        applyAutoSiteName(window.SITE.settings, placeholder);
       }
     } catch (e) {
       console.error('Footer load karne mein error:', e);
@@ -93,7 +236,6 @@
     }).join('');
   }
 
-  /* Screenshot search icon (magnifying glass SVG) */
   function styleSearchButtons() {
     const svg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`;
     document.querySelectorAll('.search-form button').forEach(btn => {
@@ -105,10 +247,9 @@
     });
   }
 
-  /* ---------- Sidebar ---------- */
   function sidebarProfileHtml() {
     const s = window.SITE?.settings || {};
-    const siteName = s.site_name || 'Umesh Talks';
+    const siteName = resolveSiteName(s);
     const logo = s.logo_url || '/logo.svg';
     return `
       <div class="sidebar-profile" style="margin-bottom:14px">
@@ -180,9 +321,13 @@
   }
 
   async function init() {
+    captureBaselineSiteName();
+
+    let s = {};
     try {
       const data = await fetchJSON('/api/settings');
-      const s = data.settings || data;
+      s = data.settings || data || {};
+      s = { ...s, site_name: resolveSiteName(s) };
       window.SITE.settings = s;
       applySettings(s);
 
@@ -196,8 +341,13 @@
       window.SITE.nav = nav;
       renderNav(nav);
     } catch (e) {
+      s = { site_name: resolveSiteName({}) };
+      window.SITE.settings = s;
       renderNav(DEFAULT_NAV);
     }
+
+    applyAutoSiteName(s);
+    applyAutoSEO(s);
 
     const toggle = document.getElementById('nav-toggle');
     const nav = document.getElementById('main-nav');
