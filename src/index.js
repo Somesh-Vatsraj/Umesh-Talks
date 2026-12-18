@@ -66,16 +66,14 @@ export default {
     if (path === '/rss.xml') return handleRss(request, env);
 
     // ------------------------------------------------------------------
-    // Static asset passthrough (MUST come before admin/category/post
-    // rewrites so .js/.css/images are served as-is and never rewritten
-    // to HTML. This fixes "Unexpected token '<'" in login.js.)
+    // Static asset passthrough
     // ------------------------------------------------------------------
     if (/\.(css|js|mjs|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|otf|map|json|txt|xml)$/i.test(path)) {
       return env.ASSETS.fetch(request);
     }
 
     // ------------------------------------------------------------------
-    // Root — required because html_handling = "none" disables auto index
+    // Root
     // ------------------------------------------------------------------
     if (path === '/' || path === '') {
       return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
@@ -83,9 +81,6 @@ export default {
 
     // ------------------------------------------------------------------
     // Admin routes
-    // html_handling = "none" means .html files are served directly (200),
-    // never redirected. Static assets under /admin/ (admin.js, admin.css,
-    // login.js) are already handled by the passthrough block above.
     // ------------------------------------------------------------------
     if (path === '/admin/login' || path === '/admin/login/') {
       return env.ASSETS.fetch(new Request(new URL('/admin/login.html', url), request));
@@ -99,14 +94,13 @@ export default {
     // Post detail with server-side meta injection
     // ------------------------------------------------------------------
     if (path.startsWith('/post/')) {
-      const slug = decodeURIComponent(path.slice('/post/'.length).split('/')[0] || '');
+      const slug = decodeURIComponent(path.slice('/post/'.length).split('/')[0] || '').trim();
       if (!slug) return notFound(env, url, request);
 
       const post = await env.DB.prepare(
         `SELECT p.*, c.name as category_name, c.slug as category_slug
          FROM posts p LEFT JOIN categories c ON c.id = p.primary_category_id
-         WHERE p.slug = ? AND p.status = 'published'
-           AND (p.published_at IS NULL OR p.published_at <= datetime('now'))`
+         WHERE LOWER(TRIM(p.slug)) = LOWER(?) AND LOWER(p.status) = 'published'`
       ).bind(slug).first();
 
       if (!post) return notFound(env, url, request);
@@ -129,7 +123,7 @@ export default {
 
       html = html.replace(
         '<!--POST_DATA-->',
-        `<script>window.__POST_DATA__ = ${jsonForScript(initial)};</script>`
+        () => `<script>window.__POST_DATA__ = ${jsonForScript(initial)};</script>`
       );
 
       return new Response(html, {
@@ -141,9 +135,9 @@ export default {
     // Category page with meta injection
     // ------------------------------------------------------------------
     if (path.startsWith('/category/')) {
-      const slug = decodeURIComponent(path.slice('/category/'.length).split('/')[0] || '');
+      const slug = decodeURIComponent(path.slice('/category/'.length).split('/')[0] || '').trim();
       const category = await env.DB.prepare(
-        'SELECT * FROM categories WHERE slug = ?'
+        'SELECT * FROM categories WHERE LOWER(TRIM(slug)) = LOWER(?)'
       ).bind(slug).first();
 
       if (!category) return notFound(env, url, request);
@@ -157,7 +151,7 @@ export default {
       const settings = await getSettingsObj(env);
       html = html.replace(
         '<!--CATEGORY_DATA-->',
-        `<script>window.__CATEGORY__ = ${jsonForScript({ category, settings })};</script>`
+        () => `<script>window.__CATEGORY__ = ${jsonForScript({ category, settings })};</script>`
       );
 
       return new Response(html, {
@@ -191,7 +185,7 @@ export default {
       `UPDATE posts SET status = 'published', updated_at = datetime('now')
        WHERE status = 'scheduled'
          AND published_at IS NOT NULL
-         AND published_at <= datetime('now')`
+         AND datetime(published_at) <= datetime('now')`
     ).run();
   }
 };
