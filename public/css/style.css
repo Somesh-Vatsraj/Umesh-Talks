@@ -349,10 +349,10 @@ a:hover { text-decoration: underline; }
 }
 .disclaimer-card,
 .site-disclaimer {
-  background: var(--green); color: #d9f2e9;
+  background: var(--green); color: #ffffff;
   border-radius: 12px; overflow: hidden;
   border-top: 4px solid var(--orange);
-  max-width: 1040px;
+  max-width: 1300px;
   margin: 0 auto;
   box-shadow: 0 6px 18px rgba(5, 61, 46, .18);
 }
