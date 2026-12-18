@@ -358,8 +358,9 @@ a:hover { text-decoration: underline; }
   border-radius: 12px;
   overflow: hidden;
   border-top: 4px solid var(--orange);
-  max-width: 1300px;
-  margin: 28px auto 36px;
+  /*max-width: 1300px;
+  margin: 28px auto 36px;*/
+  margin: 0px auto 25px;
   box-shadow: 0 6px 18px rgba(5, 61, 46, .18);
 }
 .disclaimer-head,
