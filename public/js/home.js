@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       grid.innerHTML = posts.slice(0, 6).map(cardHtml).join('');
     });
 
-    // Agar latest_updates khali ho toh sabhi sections ke latest posts dikhao
     let updates = data.latest_updates || [];
     if (!updates.length && allPosts.length) {
       const seen = new Set();
@@ -78,9 +77,10 @@ function injectLatestUpdatesCss() {
     }
 
     .sr-lu-scrollbox {
-      max-height: 260px;
-      overflow-y: auto;
-      overflow-x: hidden;
+      height: 210px !important;
+      max-height: 210px !important;
+      overflow-y: scroll !important;
+      overflow-x: hidden !important;
       scrollbar-width: thin;
       scrollbar-color: #0b5a36 #f1f5f9;
     }
@@ -113,7 +113,8 @@ function injectLatestUpdatesCss() {
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 14px;
+      padding: 8px 14px !important;
+      line-height: 1.3;
       border-bottom: 1px solid #e5e7eb;
     }
 
