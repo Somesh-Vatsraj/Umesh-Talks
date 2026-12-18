@@ -32,7 +32,7 @@ body {
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--blue-link); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.container { width: 1200px; margin-inline: auto; }
+.container { width: min(1200px, 100% - 47px); margin-inline: auto; }
 
 /* ================= HEADER ================= */
 .site-header { background: #fff; color: #111; border-bottom: 1px solid #e5e7eb; }
@@ -345,7 +345,7 @@ a:hover { text-decoration: underline; }
 }
 .disclaimer-title {
   display: flex; align-items: center; gap: 8px;
-  color: #fff; font-size: 16px; font-weight: 800;
+  color: #fff; font-size: 27px; font-weight: 800;
 }
 .important-pill {
   background: #fff; color: #d97706; font-size: 10.5px; font-weight: 800;
