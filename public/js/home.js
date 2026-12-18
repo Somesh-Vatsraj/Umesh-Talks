@@ -218,4 +218,68 @@ function renderUpdatesBox(updates) {
       </div>
       <div class="updates-bar">Showing ${visible.length} of ${updates.length} posts</div>
     </div>`;
+
+  const box = host.querySelector('.sr-lu-scrollbox');
+  if (box) startUpdatesAutoScroll(box);
+}
+
+function startUpdatesAutoScroll(box) {
+  if (!box || box.dataset.autoScrollAttached === '1') return;
+  box.dataset.autoScrollAttached = '1';
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) return;
+
+  let paused = false;
+  let resumeTimer = null;
+  let rafId = null;
+  let lastTime = 0;
+  const speedPxPerSec = 22; // speed adjust karna ho to 15-35 rakhein
+
+  const pauseTemporarily = (delayMs = 2500) => {
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      paused = false;
+    }, delayMs);
+  };
+
+  box.addEventListener('mouseenter', () => {
+    paused = true;
+    clearTimeout(resumeTimer);
+  });
+
+  box.addEventListener('mouseleave', () => {
+    paused = false;
+  });
+
+  box.addEventListener('focusin', () => {
+    paused = true;
+    clearTimeout(resumeTimer);
+  });
+
+  box.addEventListener('focusout', () => {
+    paused = false;
+  });
+
+  box.addEventListener('pointerdown', () => pauseTemporarily(3500), { passive: true });
+  box.addEventListener('wheel', () => pauseTemporarily(3500), { passive: true });
+  box.addEventListener('touchstart', () => pauseTemporarily(3500), { passive: true });
+
+  const step = (now) => {
+    if (!lastTime) lastTime = now;
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    const maxScroll = box.scrollHeight - box.clientHeight;
+    if (!paused && maxScroll > 2) {
+      box.scrollTop += speedPxPerSec * dt;
+      if (box.scrollTop >= maxScroll - 1) {
+        box.scrollTop = 0;
+      }
+    }
+    rafId = requestAnimationFrame(step);
+  };
+
+  rafId = requestAnimationFrame(step);
 }
