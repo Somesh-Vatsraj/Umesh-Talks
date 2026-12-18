@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderUpdatesBox(updates);
   } catch (e) {
     console.error('home load failed:', e);
+    renderUpdatesBox([]);
   }
 });
 
@@ -77,12 +78,14 @@ function injectLatestUpdatesCss() {
     }
 
     .sr-lu-scrollbox {
-      height: 210px !important;
-      max-height: 210px !important;
-      overflow-y: scroll !important;
+      height: 164px !important;
+      max-height: 164px !important;
+      min-height: 164px !important;
+      overflow-y: auto !important;
       overflow-x: hidden !important;
       scrollbar-width: thin;
       scrollbar-color: #0b5a36 #f1f5f9;
+      -webkit-overflow-scrolling: touch;
     }
 
     .sr-lu-scrollbox::-webkit-scrollbar {
@@ -103,9 +106,11 @@ function injectLatestUpdatesCss() {
     }
 
     .updates-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+      margin: 0 !important;
+      padding: 0 !important;
+      list-style: none !important;
+      max-height: none !important;
+      overflow: visible !important;
     }
 
     .updates-list li {
@@ -113,6 +118,8 @@ function injectLatestUpdatesCss() {
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      height: 41px;
+      box-sizing: border-box;
       padding: 8px 14px !important;
       line-height: 1.3;
       border-bottom: 1px solid #e5e7eb;
@@ -126,6 +133,9 @@ function injectLatestUpdatesCss() {
       color: #0f3d91;
       text-decoration: none;
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .updates-list a:hover {
