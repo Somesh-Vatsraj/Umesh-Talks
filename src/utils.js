@@ -60,20 +60,34 @@ export function base64ToUint8(b64) {
 }
 
 export async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const buf = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text)
+  );
+  return [...new Uint8Array(buf)]
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
-const PBKDF2_ITER = 210000;
+// Cloudflare Workers caps WebCrypto PBKDF2 at 100,000 iterations
+// in production. Exceeding it throws:
+// "Pbkdf2 failed: iteration counts above 100000 are not supported".
+// wrangler dev does NOT enforce this limit, so it only fails at the edge.
+const PBKDF2_ITER = 100000;
 
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const keyMaterial = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
   );
   const bits = await crypto.subtle.deriveBits(
     { name: 'PBKDF2', salt, iterations: PBKDF2_ITER, hash: 'SHA-256' },
-    keyMaterial, 256
+    keyMaterial,
+    256
   );
   return `pbkdf2$${PBKDF2_ITER}$${uint8ToBase64(salt)}$${uint8ToBase64(new Uint8Array(bits))}`;
 }
@@ -85,11 +99,16 @@ export async function verifyPassword(password, stored) {
   const salt = base64ToUint8(parts[2]);
   const expected = base64ToUint8(parts[3]);
   const keyMaterial = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
   );
   const bits = await crypto.subtle.deriveBits(
     { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-    keyMaterial, 256
+    keyMaterial,
+    256
   );
   const actual = new Uint8Array(bits);
   if (actual.length !== expected.length) return false;
@@ -114,9 +133,17 @@ export function jsonForScript(obj) {
 
 export function formatDate(dateStr) {
   if (!dateStr) return '';
-  const d = new Date(dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z');
+  const d = new Date(
+    dateStr.includes('T')
+      ? dateStr
+      : dateStr.replace(' ', 'T') + 'Z'
+  );
   if (isNaN(d)) return dateStr;
-  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
 }
 
 export function nowIso() {
