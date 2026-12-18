@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
+  injectLatestUpdatesCss();
+
   try {
     const data = await fetchJSON('/api/home');
 
@@ -52,6 +54,103 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+function injectLatestUpdatesCss() {
+  if (document.getElementById('sr-lu-scrollbox-style')) return;
+
+  const style = document.createElement('style');
+  style.id = 'sr-lu-scrollbox-style';
+  style.textContent = `
+    .updates-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .updates-head {
+      background: #0b5a36;
+      color: #ffffff;
+      padding: 10px 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sr-lu-scrollbox {
+      max-height: 260px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: #0b5a36 #f1f5f9;
+    }
+
+    .sr-lu-scrollbox::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .sr-lu-scrollbox::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    .sr-lu-scrollbox::-webkit-scrollbar-thumb {
+      background: #0b5a36;
+      border-radius: 8px;
+    }
+
+    .sr-lu-scrollbox::-webkit-scrollbar-thumb:hover {
+      background: #084227;
+    }
+
+    .updates-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .updates-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .updates-list li:last-child {
+      border-bottom: none;
+    }
+
+    .updates-list a {
+      color: #0f3d91;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .updates-list a:hover {
+      text-decoration: underline;
+    }
+
+    .upd-date {
+      color: #6b7280;
+      font-size: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .updates-bar {
+      background: #e5a93c;
+      color: #111827;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 12px;
+      flex-shrink: 0;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 function cardHtml(p) {
   const date = formatDate(p.published_at || p.created_at);
   const slug = encodeURIComponent((p.slug || '').trim());
@@ -75,20 +174,23 @@ function renderUpdatesBox(updates) {
         <div class="updates-head">
           <span class="badge-upd">🔔 LATEST UPDATES</span>
         </div>
-        <ul class="updates-list">
-          <li style="justify-content:center;color:#6b7280">No latest updates yet.</li>
-        </ul>
+        <div class="sr-lu-scrollbox">
+          <ul class="updates-list">
+            <li style="justify-content:center;color:#6b7280">No latest updates yet.</li>
+          </ul>
+        </div>
       </div>`;
     return;
   }
 
-  const visible = updates.slice(0, 6);
+  const visible = updates.slice(0, 10);
   const items = visible.map(u => {
-    const hasLink = u.link && u.link !== '#' && u.link !== '';
-    const link = hasLink ? escapeHtml(u.link) : '#';
-    const isExternal = hasLink && /^https?:\/\//i.test(u.link);
+    const rawLink = (u.link || '').trim();
+    const hasLink = rawLink && rawLink !== '#';
+    const link = hasLink ? escapeHtml(rawLink) : '#';
+    const isExternal = hasLink && /^https?:\/\//i.test(rawLink);
     const target = isExternal ? 'target="_blank" rel="noopener"' : '';
-    const date = formatDate(u.updated_at || u.created_at || null);
+    const date = formatDate(u.updated_at || u.created_at || u.published_at || null);
     return `<li>
       <a href="${link}" ${target}>${escapeHtml(u.title || '')}</a>
       ${date ? `<span class="upd-date">${escapeHtml(date)}</span>` : ''}
@@ -100,7 +202,9 @@ function renderUpdatesBox(updates) {
       <div class="updates-head">
         <span class="badge-upd">🔔 LATEST UPDATES</span>
       </div>
-      <ul class="updates-list">${items}</ul>
+      <div class="sr-lu-scrollbox" role="region" aria-label="Latest Updates">
+        <ul class="updates-list">${items}</ul>
+      </div>
       <div class="updates-bar">Showing ${visible.length} of ${updates.length} posts</div>
     </div>`;
 }
