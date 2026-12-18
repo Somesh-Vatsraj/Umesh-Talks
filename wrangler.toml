@@ -17,6 +17,5 @@ migrations_dir = "migrations"
 [vars]
 SITE_NAME = "Umesh Talks"
 ENVIRONMENT = "production"
-ADMIN_SETUP_SECRET = "ABC123T"
 [triggers]
 crons = ["*/5 * * * *"]
