@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      grid.innerHTML = posts.slice(0, 6).map(cardHtml).join('');
+      grid.innerHTML = posts.slice(0, 5).map(cardHtml).join('');
     });
 
     let updates = data.latest_updates || [];
