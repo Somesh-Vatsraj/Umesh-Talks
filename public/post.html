@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><!--SEO_TITLE--></title>
   <meta name="description" content="<!--SEO_DESC-->">
+  <meta name="author" content="">
+  <meta name="theme-color" content="#053d2e">
   <link rel="canonical" href="<!--SEO_CANONICAL-->">
   <meta name="robots" content="<!--SEO_ROBOTS-->">
   <meta property="og:title" content="<!--SEO_TITLE-->">
   <meta property="og:description" content="<!--SEO_DESC-->">
   <meta property="og:image" content="<!--SEO_IMAGE-->">
+  <meta property="og:url" content="<!--SEO_CANONICAL-->">
+  <meta property="og:site_name" content="">
+  <meta property="og:locale" content="en_IN">
   <meta property="og:type" content="article">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<!--SEO_TITLE-->">
+  <meta name="twitter:description" content="<!--SEO_DESC-->">
+  <meta name="twitter:image" content="<!--SEO_IMAGE-->">
   <script type="application/ld+json"><!--SEO_JSONLD--></script>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -21,9 +29,9 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img src="/logo.svg" alt="Umesh Talks logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
+        <img src="/logo.svg" alt="Site logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
         <span class="brand-text">
-          <span class="site-name" data-setting="site_name">Umesh Talks</span>
+          <span class="site-name" data-setting="site_name"></span>
           <span class="site-tagline" data-setting="tagline">Sarkari Naukri, Latest Jobs &amp; Private Job Updates</span>
         </span>
       </a>
@@ -39,6 +47,16 @@
   </div>
 
   <main class="container post-page" id="post-root">
+    <!-- Top Ad Slot -->
+    <div class="ad-slot ad-top" aria-label="Advertisement" data-ad-slot="post-top">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+
     <h1 id="post-title"></h1>
     <div class="post-meta">
       <span>📅 Published: <strong id="post-date"></strong></span>
@@ -47,54 +65,34 @@
     </div>
     <img id="post-image" class="post-featured" alt="" hidden loading="lazy">
     <div id="post-content" class="post-content"></div>
+
+    <!-- Mid-Content Ad Slot -->
+    <div class="ad-slot ad-mid" aria-label="Advertisement" data-ad-slot="post-mid">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+
     <div id="important-links"></div>
+
+    <!-- Bottom Ad Slot -->
+    <div class="ad-slot ad-bottom" aria-label="Advertisement" data-ad-slot="post-bottom">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client=""
+           data-ad-slot=""
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
   </main>
 
   <section class="container related-posts" id="related-posts"></section>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h3>About Us</h3>
-        <p data-setting="footer_about">Umesh Talks is an independent education and information portal for Sarkari Naukri, Results, Admit Cards, Scholarships and Yojana updates.</p>
-      </div>
-      <div>
-        <h3>Important Links</h3>
-        <ul>
-          <li><a href="/about">About Us</a></li>
-          <li><a href="/contact">Contact Us</a></li>
-          <li><a href="/privacy-policy">Privacy Policy</a></li>
-          <li><a href="/disclaimer">Disclaimer</a></li>
-          <li><a href="/terms-conditions">Terms &amp; Conditions</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Categories</h3>
-        <ul>
-          <li><a href="/category/latest-jobs">Latest Jobs</a></li>
-          <li><a href="/category/sarkari-results">Results</a></li>
-          <li><a href="/category/admit-cards">Admit Cards</a></li>
-          <li><a href="/category/scholarships">Scholarships</a></li>
-          <li><a href="/category/sarkari-yojana">Sarkari Yojana</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Follow Us</h3>
-        <ul class="social-links">
-          <li><a href="#" data-social="facebook" target="_blank" rel="noopener">Facebook</a></li>
-          <li><a href="#" data-social="telegram" target="_blank" rel="noopener">Telegram</a></li>
-          <li><a href="#" data-social="instagram" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="#" data-social="youtube" target="_blank" rel="noopener">YouTube</a></li>
-          <li><a href="#" data-social="twitter" target="_blank" rel="noopener">Twitter / X</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container">
-        <p>© <span id="year"></span> <span data-setting="site_name">Umesh Talks</span> | All Rights Reserved.</p>
-      </div>
-    </div>
-  </footer>
+  <!-- DYNAMIC FOOTER PLACEHOLDER -->
+  <div id="footer-placeholder"></div>
 
   <script src="/js/app.js" defer></script>
   <script src="/js/post.js" defer></script>
