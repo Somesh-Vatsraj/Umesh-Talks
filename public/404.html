@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page Not Found - Umesh Talks</title>
+  <title>Page Not Found</title>
+  <meta name="description" content="The page you are looking for does not exist or has been moved.">
   <meta name="robots" content="noindex,follow">
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -12,18 +13,30 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img src="/logo.svg" alt="Umesh Talks logo" class="brand-logo" width="46" height="46">
+        <img src="/logo.svg" alt="Site logo" class="brand-logo" width="46" height="46" data-setting="logo_url" id="site-logo">
         <span class="brand-text">
-          <span class="site-name">Umesh Talks</span>
-          <span class="site-tagline">Sarkari Naukri, Latest Jobs &amp; Private Job Updates</span>
+          <span class="site-name" data-setting="site_name"></span>
+          <span class="site-tagline" data-setting="tagline">Sarkari Naukri, Latest Jobs &amp; Private Job Updates</span>
         </span>
       </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
     </div>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <div class="container nav-inner" id="nav-links"></div>
+    </nav>
   </header>
+
   <main class="container page-content">
     <h1>404 - Page Not Found</h1>
     <p>The page you are looking for does not exist or has been moved.</p>
-    <p><a class="btn btn-blue" href="/">Go to Homepage</a></p>
+    <p>
+      <a class="btn btn-blue" href="/">Go to Homepage</a>
+      <a class="btn" href="/search">Search Updates</a>
+    </p>
   </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="/js/app.js" defer></script>
 </body>
 </html>
