@@ -66,19 +66,23 @@ async function getHomeData(env) {
   const catStmts = CATEGORY_SLUGS.map(slug => env.DB.prepare(
     `SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.published_at, p.created_at
      FROM posts p
-     WHERE p.status = 'published'
-       AND (p.published_at IS NULL OR p.published_at <= datetime('now'))
-       AND p.id IN (
-         SELECT pc.post_id FROM post_categories pc
-         JOIN categories c ON c.id = pc.category_id
-         WHERE c.slug = ?
+     WHERE LOWER(p.status) = 'published'
+       AND (
+         p.id IN (
+           SELECT pc.post_id FROM post_categories pc
+           JOIN categories c ON c.id = pc.category_id
+           WHERE LOWER(TRIM(c.slug)) = LOWER(?)
+         )
+         OR p.primary_category_id IN (
+           SELECT id FROM categories WHERE LOWER(TRIM(slug)) = LOWER(?)
+         )
        )
      ORDER BY COALESCE(p.published_at, p.created_at) DESC
-     LIMIT 4`
-  ).bind(slug));
+     LIMIT 6`
+  ).bind(slug, slug));
 
   const updatesStmt = env.DB.prepare(
-    'SELECT id, title, link FROM latest_updates WHERE is_active = 1 ORDER BY sort_order ASC, id DESC LIMIT 10'
+    'SELECT id, title, link, created_at, updated_at FROM latest_updates WHERE is_active = 1 ORDER BY sort_order ASC, id DESC LIMIT 10'
   );
   const settingsStmt = env.DB.prepare('SELECT key, value FROM website_settings');
 
@@ -98,7 +102,7 @@ async function getHomeData(env) {
 
 async function getLatestUpdates(env) {
   const rows = await env.DB.prepare(
-    'SELECT id, title, link FROM latest_updates WHERE is_active = 1 ORDER BY sort_order ASC, id DESC LIMIT 20'
+    'SELECT id, title, link, created_at, updated_at FROM latest_updates WHERE is_active = 1 ORDER BY sort_order ASC, id DESC LIMIT 20'
   ).all();
   return json({ updates: rows.results || [] });
 }
@@ -109,31 +113,37 @@ async function listCategories(env) {
 }
 
 async function getCategoryBySlug(request, env) {
-  const slug = decodeURIComponent(new URL(request.url).pathname.split('/').pop());
-  const cat = await env.DB.prepare('SELECT * FROM categories WHERE slug = ?').bind(slug).first();
+  const slug = decodeURIComponent(new URL(request.url).pathname.split('/').pop()).trim();
+  const cat = await env.DB.prepare(
+    'SELECT * FROM categories WHERE LOWER(TRIM(slug)) = LOWER(?)'
+  ).bind(slug).first();
   if (!cat) return error('Category not found', 404);
   return json({ category: cat });
 }
 
 async function listPosts(request, env) {
   const url = new URL(request.url);
-  const slug = url.searchParams.get('category') || '';
+  const slug = (url.searchParams.get('category') || '').trim();
   const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
   const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '12', 10)));
   const search = (url.searchParams.get('search') || '').trim();
   const offset = (page - 1) * limit;
 
-  let where = `p.status = 'published'
-    AND (p.published_at IS NULL OR p.published_at <= datetime('now'))`;
+  let where = `LOWER(p.status) = 'published'`;
   const binds = [];
 
   if (slug) {
-    where += ` AND p.id IN (
-      SELECT pc.post_id FROM post_categories pc
-      JOIN categories c ON c.id = pc.category_id
-      WHERE c.slug = ?
+    where += ` AND (
+      p.id IN (
+        SELECT pc.post_id FROM post_categories pc
+        JOIN categories c ON c.id = pc.category_id
+        WHERE LOWER(TRIM(c.slug)) = LOWER(?)
+      )
+      OR p.primary_category_id IN (
+        SELECT id FROM categories WHERE LOWER(TRIM(slug)) = LOWER(?)
+      )
     )`;
-    binds.push(slug);
+    binds.push(slug, slug);
   }
 
   if (search) {
@@ -170,14 +180,13 @@ async function listPosts(request, env) {
 }
 
 async function getPostBySlug(request, env) {
-  const slug = decodeURIComponent(new URL(request.url).pathname.split('/').pop());
+  const slug = decodeURIComponent(new URL(request.url).pathname.split('/').pop()).trim();
 
   const post = await env.DB.prepare(
     `SELECT p.*, c.name as category_name, c.slug as category_slug
      FROM posts p
      LEFT JOIN categories c ON c.id = p.primary_category_id
-     WHERE p.slug = ? AND p.status = 'published'
-       AND (p.published_at IS NULL OR p.published_at <= datetime('now'))`
+     WHERE LOWER(TRIM(p.slug)) = LOWER(?) AND LOWER(p.status) = 'published'`
   ).bind(slug).first();
 
   if (!post) return error('Post not found', 404);
@@ -195,7 +204,7 @@ async function getPostBySlug(request, env) {
   const related = await env.DB.prepare(
     `SELECT p.id, p.title, p.slug, p.excerpt, p.published_at, p.created_at
      FROM posts p
-     WHERE p.status = 'published'
+     WHERE LOWER(p.status) = 'published'
        AND p.id != ?
        AND p.id IN (
          SELECT post_id FROM post_categories
@@ -231,8 +240,7 @@ async function searchPosts(request, env) {
             c.name as category_name, c.slug as category_slug
      FROM posts p
      LEFT JOIN categories c ON c.id = p.primary_category_id
-     WHERE p.status = 'published'
-       AND (p.published_at IS NULL OR p.published_at <= datetime('now'))
+     WHERE LOWER(p.status) = 'published'
        AND (p.title LIKE ? OR p.excerpt LIKE ?)
      ORDER BY COALESCE(p.published_at, p.created_at) DESC
      LIMIT 30`
@@ -543,85 +551,79 @@ async function savePost(env, body, adminId, id = null) {
 
   let primaryCategoryId = body.primary_category_id ? parseInt(body.primary_category_id, 10) : null;
   let categoryIds = Array.isArray(body.category_ids)
-    ? body.category_ids.map(Number).filter(Boolean)
+    ? body.category_ids.map(x => parseInt(x, 10)).filter(Boolean)
     : [];
 
   if (primaryCategoryId && !categoryIds.includes(primaryCategoryId)) {
-    categoryIds.push(primaryCategoryId);
+    categoryIds.unshift(primaryCategoryId);
   }
   if (!primaryCategoryId && categoryIds.length) {
     primaryCategoryId = categoryIds[0];
   }
+
+  const excerpt = String(body.excerpt || '').trim();
+  const contentHtml = String(body.content_html || '');
+  const featuredImage = safeUrl(body.featured_image || '');
+  const seoTitle = String(body.seo_title || '').trim();
+  const metaDescription = String(body.meta_description || '').trim();
 
   let postId = id;
 
   if (id) {
     await env.DB.prepare(
       `UPDATE posts SET
-        title = ?, slug = ?, excerpt = ?, content_html = ?, featured_image = ?,
-        status = ?, published_at = ?, is_featured = ?, seo_title = ?,
-        meta_description = ?, canonical_url = ?, primary_category_id = ?,
+        title = ?, slug = ?, excerpt = ?, content_html = ?,
+        featured_image = ?, status = ?, published_at = ?,
+        primary_category_id = ?, seo_title = ?, meta_description = ?,
         updated_at = datetime('now')
        WHERE id = ?`
     ).bind(
-      title, slug,
-      String(body.excerpt || '').trim(),
-      String(body.content_html || ''),
-      String(body.featured_image || '').trim(),
-      status, publishedAt, body.is_featured ? 1 : 0,
-      String(body.seo_title || '').trim(),
-      String(body.meta_description || '').trim(),
-      String(body.canonical_url || '').trim(),
-      primaryCategoryId,
+      title, slug, excerpt, contentHtml,
+      featuredImage, status, publishedAt,
+      primaryCategoryId, seoTitle, metaDescription,
       id
     ).run();
   } else {
     const res = await env.DB.prepare(
       `INSERT INTO posts (
-        title, slug, excerpt, content_html, featured_image, status, published_at,
-        is_featured, seo_title, meta_description, canonical_url, primary_category_id,
-        author_id, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+        title, slug, excerpt, content_html, featured_image,
+        status, published_at, primary_category_id, seo_title, meta_description
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
-      title, slug,
-      String(body.excerpt || '').trim(),
-      String(body.content_html || ''),
-      String(body.featured_image || '').trim(),
-      status, publishedAt, body.is_featured ? 1 : 0,
-      String(body.seo_title || '').trim(),
-      String(body.meta_description || '').trim(),
-      String(body.canonical_url || '').trim(),
-      primaryCategoryId,
-      adminId
+      title, slug, excerpt, contentHtml, featuredImage,
+      status, publishedAt, primaryCategoryId, seoTitle, metaDescription
     ).run();
     postId = res.meta.last_row_id;
   }
 
-  if (primaryCategoryId) {
-    await env.DB.prepare('UPDATE posts SET primary_category_id = ? WHERE id = ?')
-      .bind(primaryCategoryId, postId).run();
+  // Sync categories
+  await env.DB.prepare('DELETE FROM post_categories WHERE post_id = ?').bind(postId).run();
+  if (categoryIds.length) {
+    const catStmts = categoryIds.map(cid =>
+      env.DB.prepare('INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)').bind(postId, cid)
+    );
+    await env.DB.batch(catStmts);
   }
 
-  const stmts = [];
-  stmts.push(env.DB.prepare('DELETE FROM post_categories WHERE post_id = ?').bind(postId));
-  for (const cid of categoryIds) {
-    stmts.push(env.DB.prepare(
-      'INSERT OR IGNORE INTO post_categories (post_id, category_id) VALUES (?, ?)'
-    ).bind(postId, cid));
-  }
-
-  stmts.push(env.DB.prepare('DELETE FROM important_links WHERE post_id = ?').bind(postId));
+  // Sync important links
+  await env.DB.prepare('DELETE FROM important_links WHERE post_id = ?').bind(postId).run();
   const links = Array.isArray(body.important_links) ? body.important_links : [];
-  links.forEach((l, i) => {
-    const label = String(l.label || '').trim();
-    const url = safeUrl(l.url || '');
-    if (label && url !== '#') {
-      stmts.push(env.DB.prepare(
-        'INSERT INTO important_links (post_id, label, url, sort_order) VALUES (?, ?, ?, ?)'
-      ).bind(postId, label, url, i));
-    }
-  });
+  const validLinks = links
+    .map((l, idx) => ({
+      label: String(l?.label || '').trim(),
+      url: safeUrl(l?.url || ''),
+      sort_order: Number.isFinite(Number(l?.sort_order)) ? parseInt(l.sort_order, 10) : idx
+    }))
+    .filter(l => l.label && l.url);
 
-  await env.DB.batch(stmts);
+  if (validLinks.length) {
+    const linkStmts = validLinks.map(l =>
+      env.DB.prepare(
+        'INSERT INTO important_links (post_id, label, url, sort_order) VALUES (?, ?, ?, ?)'
+      ).bind(postId, l.label, l.url, l.sort_order)
+    );
+    await env.DB.batch(linkStmts);
+  }
+
   return { postId };
 }
