@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         grid.innerHTML = '<p class="empty">No posts published yet.</p>';
         return;
       }
-      // screenshot me 5-6 items per section dikhte hain
+
       grid.innerHTML = posts.slice(0, 6).map(cardHtml).join('');
     });
 
@@ -35,9 +35,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function cardHtml(p) {
   const date = formatDate(p.published_at || p.created_at);
+  const slug = encodeURIComponent((p.slug || '').trim());
   return `<article class="post-card">
     <div class="card-meta"><span>${escapeHtml(date)}</span></div>
-    <h3><a href="/post/${encodeURIComponent(p.slug)}">${escapeHtml(p.title)}</a></h3>
+    <h3><a href="/post/${slug}">${escapeHtml(p.title || '')}</a></h3>
   </article>`;
 }
 
@@ -65,7 +66,7 @@ function renderUpdatesBox(updates) {
     const target = hasLink ? 'target="_blank" rel="noopener"' : '';
     const date = formatDate(u.updated_at || u.created_at || null);
     return `<li>
-      <a href="${link}" ${target}>${escapeHtml(u.title)}</a>
+      <a href="${link}" ${target}>${escapeHtml(u.title || '')}</a>
       ${date ? `<span class="upd-date">${escapeHtml(date)}</span>` : ''}
     </li>`;
   }).join('');
@@ -76,6 +77,6 @@ function renderUpdatesBox(updates) {
         <span class="badge-upd">🔔 LATEST UPDATES</span>
       </div>
       <ul class="updates-list">${items}</ul>
-      <div class="updates-bar">Showing 10 of ${updates.length} posts</div>
+      <div class="updates-bar">Showing ${visible.length} of ${updates.length} posts</div>
     </div>`;
 }
