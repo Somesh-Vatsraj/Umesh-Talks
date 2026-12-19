@@ -1,6 +1,7 @@
 import { json, error, slugify, nowIso, safeUrl } from './utils.js';
 import * as auth from './auth.js';
 import { uploadToImgBB } from './imgbb.js';
+import { runAutoIngest } from './auto-ingest.js';
 
 const CATEGORY_SLUGS = [
   'latest-jobs', 'sarkari-results', 'admit-cards', 'answer-keys',
@@ -528,6 +529,12 @@ async function handleAdminApi(request, env, path, method, session) {
     }
     if (stmts.length) await env.DB.batch(stmts);
     return json({ success: true });
+  }
+
+  // Manual Auto-Ingest Trigger (Admin authenticated)
+  if (path === '/api/admin/run-ingest' && (method === 'GET' || method === 'POST')) {
+    const summary = await runAutoIngest(env);
+    return json({ success: true, summary });
   }
 
   return error('Admin API not found', 404);
