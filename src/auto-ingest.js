@@ -81,9 +81,10 @@ Source HTML/Text: ${String(item.rawHtml || '').slice(0, 6000)}
 `;
 
   const cleanKey = String(apiKey || '').trim();
-  const isAqToken = cleanKey.startsWith('AQ.');
   const baseUrl =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    '[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)';
+
+  const isAqToken = cleanKey.startsWith('AQ.');
   const endpoint = isAqToken
     ? baseUrl
     : `${baseUrl}?key=${encodeURIComponent(cleanKey)}`;
