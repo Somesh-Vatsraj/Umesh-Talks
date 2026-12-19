@@ -22,7 +22,7 @@ const MAX_ITEMS_PER_FEED = 2; // Free tier rate limit से बचने के
 
 function decodeEntities(str = '') {
   return String(str)
-    .replace(/<!\[CDATA\[|\]\]>/g, '')
+    .replace(/<![CDATA[|]]>/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -49,6 +49,15 @@ function extractItemsFromXml(xml = '') {
   return items;
 }
 
+function parseJsonSafe(rawText = '') {
+  const cleaned = String(rawText)
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
 async function rewriteWithGemini(apiKey, item) {
   const prompt = `
 You are an editor for an Indian Sarkari Result, Admit Card & Jobs portal.
@@ -71,17 +80,26 @@ Source URL: ${item.link}
 Source HTML/Text: ${String(item.rawHtml || '').slice(0, 6000)}
 `;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' },
-      }),
-    }
-  );
+  const cleanKey = String(apiKey || '').trim();
+  const isAqToken = cleanKey.startsWith('AQ.');
+  const baseUrl = '[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)';
+  const endpoint = isAqToken
+    ? baseUrl
+    : `${baseUrl}?key=${encodeURIComponent(cleanKey)}`;
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (isAqToken) {
+    headers['Authorization'] = `Bearer ${cleanKey}`;
+  }
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    }),
+  });
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
@@ -90,7 +108,7 @@ Source HTML/Text: ${String(item.rawHtml || '').slice(0, 6000)}
 
   const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-  return JSON.parse(text);
+  return parseJsonSafe(text);
 }
 
 async function ensureIngestTable(env) {
