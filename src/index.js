@@ -1,6 +1,7 @@
 import { handleApi } from './api.js';
 import { handleSitemap, handleRobots, handleRss, injectPostMeta, injectCategoryMeta } from './seo.js';
 import { jsonForScript } from './utils.js';
+import { runAutoIngest } from './auto-ingest.js';
 
 async function getSiteName(env) {
   const row = await env.DB.prepare(
@@ -181,11 +182,20 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    await env.DB.prepare(
-      `UPDATE posts SET status = 'published', updated_at = datetime('now')
-       WHERE status = 'scheduled'
-         AND published_at IS NOT NULL
-         AND datetime(published_at) <= datetime('now')`
-    ).run();
+    ctx.waitUntil((async () => {
+      await env.DB.prepare(
+        `UPDATE posts SET status = 'published', updated_at = datetime('now')
+         WHERE status = 'scheduled'
+           AND published_at IS NOT NULL
+           AND datetime(published_at) <= datetime('now')`
+      ).run();
+
+      try {
+        const summary = await runAutoIngest(env);
+        console.log('auto-ingest summary:', JSON.stringify(summary));
+      } catch (err) {
+        console.error('auto-ingest error:', err?.message || err);
+      }
+    })());
   }
 };
