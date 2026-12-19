@@ -18,7 +18,7 @@ const CATEGORY_ID_MAP = {
   'documents': 10,
 };
 
-const MAX_ITEMS_PER_FEED = 2; // Free tier rate limit से बचने के लिए छोटा batch
+const MAX_ITEMS_PER_FEED = 2;
 
 function decodeEntities(str = '') {
   return String(str)
