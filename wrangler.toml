@@ -17,7 +17,7 @@ migrations_dir = "migrations"
 [vars]
 SITE_NAME = "Umesh Talks"
 ENVIRONMENT = "production"
-GEMINI_API_KEY= "AQ.Ab8RN6Jji2HHfbXtxngHgrrg9BOcOKdyOH1lSlajfMcTL9PDNA"
+GEMINI_API_KEY= "AIzaSyAfzABjFe1qEKtSJQSfSCmG-NnjCf1SQO0"
 IMGBB_API_KEY= "8a71046ec3527730ac5aac7fb72a7543"
 [triggers]
 crons =["*/30 * * * *"]
